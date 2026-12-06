@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Customize Website Fonts
 // @namespace    BTGS:Font
-// @version      1.11
+// @version      1.12
 // @description  Uses UbuntuSans Nerd Font for sans-serif text and SauceCodePro Nerd Font for monospace text.
 // @author       bhanutejags
 // @match        https://*/*
@@ -50,7 +50,6 @@
 // @exclude      *transunion.com/*
 // @exclude      *equifax.com/*
 // @exclude      *ballard.amazon.com/*
-// @exclude      /^https:\/\/(?!pippin\.amazon\.dev)[^/]*amazon\.dev\//
 // @exclude      *oncall.corp.amazon.com/*
 // @exclude      *lhh.com/*
 // @exclude      *kaggle.com/*
