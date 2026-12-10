@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Customize Website Fonts
 // @namespace    BTGS:Font
-// @version      1.12
+// @version      1.13
 // @description  Uses UbuntuSans Nerd Font for sans-serif text and SauceCodePro Nerd Font for monospace text.
 // @author       bhanutejags
 // @match        https://*/*
@@ -168,7 +168,7 @@ const MONO_SELECTOR = MONO_BASE.map(
   (s) => `${s}${ICON_GUARD}, ${s} *${ICON_GUARD}`,
 ).join(",\n    ");
 
-GM_addStyle(`
+const CSS = `
     /* CSS Custom Properties for easy configuration */
     :root {
         --custom-sans-font: 'UbuntuSans Nerd Font', 'Ubuntu Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
@@ -207,4 +207,42 @@ GM_addStyle(`
     textarea[class*="Code"], textarea[class*="mono"] {
         font-family: var(--custom-mono-font) !important;
     }
-`);
+`;
+
+GM_addStyle(CSS);
+
+/* Document styles can't reach into shadow trees, so each open shadow root
+ * gets its own copy. The --custom-* variables still inherit from :root
+ * across the boundary. */
+const styledRoots = new WeakSet();
+
+function addShadowStyle(root) {
+  if (root.querySelector("style[data-customize-font]")) return;
+  const style = document.createElement("style");
+  style.setAttribute("data-customize-font", "");
+  style.textContent = CSS;
+  root.append(style);
+}
+
+function styleShadowRoots(node) {
+  for (const el of [node, ...node.querySelectorAll("*")]) {
+    const root = el.shadowRoot;
+    if (!root || styledRoots.has(root)) continue;
+    styledRoots.add(root);
+    addShadowStyle(root);
+    styleShadowRoots(root);
+    observeAdded(root, () => addShadowStyle(root));
+  }
+}
+
+function observeAdded(target, onChange) {
+  new MutationObserver((records) => {
+    onChange?.();
+    for (const record of records)
+      for (const node of record.addedNodes)
+        if (node.nodeType === Node.ELEMENT_NODE) styleShadowRoots(node);
+  }).observe(target, { childList: true, subtree: true });
+}
+
+styleShadowRoots(document.documentElement);
+observeAdded(document.documentElement);
